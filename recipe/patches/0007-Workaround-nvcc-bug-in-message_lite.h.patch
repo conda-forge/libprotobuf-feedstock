@@ -1,4 +1,4 @@
-From 1654ab9c668c6815a35f4e06f1b3a14c96e56f1b Mon Sep 17 00:00:00 2001
+From f2f5c70a51b8e9d595e237e7c31e8a0b91ac7d17 Mon Sep 17 00:00:00 2001
 From: Isuru Fernando <isuruf@gmail.com>
 Date: Mon, 13 Oct 2025 16:10:25 -0500
 Subject: [PATCH 7/9] Workaround nvcc bug in message_lite.h
@@ -11,12 +11,12 @@ Patch by Samuel Benzaquen (sbenzaquen)
  1 file changed, 7 insertions(+)
 
 diff --git a/src/google/protobuf/message_lite.h b/src/google/protobuf/message_lite.h
-index c416114aa9..3994762f06 100644
+index b0e71ca..905ecb6 100644
 --- a/src/google/protobuf/message_lite.h
 +++ b/src/google/protobuf/message_lite.h
-@@ -273,6 +273,12 @@ struct MessageTraitsImpl {
- template <typename T>
- using MessageTraits = decltype(MessageTraitsImpl::value<T>);
+@@ -170,6 +170,12 @@ struct EnumTraitsT {
+   static constexpr const uint32_t* validation_data() { return kValidationData; }
+ };
  
 +#ifdef __CUDACC__
 +struct EnumTraitsImpl {
@@ -27,7 +27,7 @@ index c416114aa9..3994762f06 100644
  struct EnumTraitsImpl {
    struct Undefined;
    // We use an incomplete type to cause a compiler error if something tries to
-@@ -282,6 +288,7 @@ struct EnumTraitsImpl {
+@@ -179,6 +185,7 @@ struct EnumTraitsImpl {
    template <typename T>
    static std::enable_if_t<sizeof(T) != 0, Undefined> value;
  };
