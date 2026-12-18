@@ -1,4 +1,4 @@
-From f8f13c84c348db1dc005a39df3220607cc19f1c3 Mon Sep 17 00:00:00 2001
+From e27494140e6ce3a0e358666e26ce6b5498c68507 Mon Sep 17 00:00:00 2001
 From: "H. Vetinari" <h.vetinari@gmx.com>
 Date: Sat, 13 Jun 2026 14:03:08 +1100
 Subject: [PATCH 9/9] Revert "Breaking change: make generator headers private"
@@ -23,10 +23,10 @@ This reverts commit 601bdf741d7f7ff8798c0193b1c1d298e9787117.
  10 files changed, 120 insertions(+)
 
 diff --git a/cmake/installed_include_golden.txt b/cmake/installed_include_golden.txt
-index 2f2e90414f..fda1b5ccdf 100644
+index 465ca6d..8cd80db 100644
 --- a/cmake/installed_include_golden.txt
 +++ b/cmake/installed_include_golden.txt
-@@ -13,9 +13,11 @@ google/protobuf/c_sharp_features.proto
+@@ -14,9 +14,11 @@ google/protobuf/class_data.h
  google/protobuf/compiler/code_generator.h
  google/protobuf/compiler/code_generator_lite.h
  google/protobuf/compiler/command_line_interface.h
@@ -38,7 +38,7 @@ index 2f2e90414f..fda1b5ccdf 100644
  google/protobuf/compiler/csharp/names.h
  google/protobuf/compiler/importer.h
  google/protobuf/compiler/java/doc_comment.h
-@@ -25,16 +27,22 @@ google/protobuf/compiler/java/java_features.pb.h
+@@ -26,17 +28,23 @@ google/protobuf/compiler/java/java_features.pb.h
  google/protobuf/compiler/java/name_resolver.h
  google/protobuf/compiler/java/names.h
  google/protobuf/compiler/java/options.h
@@ -55,6 +55,7 @@ index 2f2e90414f..fda1b5ccdf 100644
  google/protobuf/compiler/plugin.pb.h
  google/protobuf/compiler/plugin.proto
 +google/protobuf/compiler/python/generator.h
+ google/protobuf/compiler/python/names.h
 +google/protobuf/compiler/python/pyi_generator.h
  google/protobuf/compiler/retention.h
 +google/protobuf/compiler/ruby/ruby_generator.h
@@ -62,13 +63,13 @@ index 2f2e90414f..fda1b5ccdf 100644
  google/protobuf/compiler/subprocess.h
  google/protobuf/compiler/versions.h
 diff --git a/pkg/BUILD.bazel b/pkg/BUILD.bazel
-index 00a5da334e..9ad8ae19f2 100644
+index 0e71a49..6f5ca33 100644
 --- a/pkg/BUILD.bazel
 +++ b/pkg/BUILD.bazel
-@@ -231,6 +231,15 @@ cc_dist_library(
-         "//src/google/protobuf/compiler/java:names",
+@@ -240,6 +240,15 @@ cc_dist_library(
          "//src/google/protobuf/compiler/objectivec:names",
          "//src/google/protobuf/compiler/php:names",
+         "//src/google/protobuf/compiler/python:names",
 +        # TODO Make these private in the next breaking C++ release.
 +        "//src/google/protobuf/compiler/cpp:generator_headers",
 +        "//src/google/protobuf/compiler/csharp:generator_headers",
@@ -82,18 +83,18 @@ index 00a5da334e..9ad8ae19f2 100644
  )
  
 diff --git a/src/file_lists.cmake b/src/file_lists.cmake
-index c951089818..fe2f48c66f 100644
+index 84e055a..739d0ed 100644
 --- a/src/file_lists.cmake
 +++ b/src/file_lists.cmake
-@@ -321,6 +321,7 @@ set(libprotoc_public_srcs
+@@ -355,6 +355,7 @@ set(libprotoc_public_srcs
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/objectivec/line_consumer.cc
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/objectivec/names.cc
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/php/names.cc
 +  ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/php/php_generator.cc
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/plugin.cc
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/plugin.pb.cc
-   ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/retention.cc
-@@ -334,9 +335,11 @@ set(libprotoc_public_hdrs
+   ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/python/names.cc
+@@ -369,9 +370,11 @@ set(libprotoc_public_hdrs
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/code_generator.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/code_generator_lite.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/command_line_interface.h
@@ -105,7 +106,7 @@ index c951089818..fe2f48c66f 100644
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/csharp/names.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/java/doc_comment.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/java/generator.h
-@@ -346,14 +349,20 @@ set(libprotoc_public_hdrs
+@@ -381,15 +384,21 @@ set(libprotoc_public_hdrs
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/java/names.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/java/names_internal.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/java/options.h
@@ -120,6 +121,7 @@ index c951089818..fe2f48c66f 100644
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/plugin.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/plugin.pb.h
 +  ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/python/generator.h
+   ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/python/names.h
 +  ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/python/pyi_generator.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/retention.h
 +  ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/ruby/ruby_generator.h
@@ -127,7 +129,7 @@ index c951089818..fe2f48c66f 100644
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/subprocess.h
    ${protobuf_SOURCE_DIR}/src/google/protobuf/compiler/versions.h
 diff --git a/src/google/protobuf/compiler/cpp/BUILD.bazel b/src/google/protobuf/compiler/cpp/BUILD.bazel
-index 70666024cc..4235623984 100644
+index d189da8..f5303b3 100644
 --- a/src/google/protobuf/compiler/cpp/BUILD.bazel
 +++ b/src/google/protobuf/compiler/cpp/BUILD.bazel
 @@ -32,6 +32,20 @@ cc_library(
@@ -152,10 +154,10 @@ index 70666024cc..4235623984 100644
      name = "names_internal",
      srcs = [
 diff --git a/src/google/protobuf/compiler/csharp/BUILD.bazel b/src/google/protobuf/compiler/csharp/BUILD.bazel
-index 6bb9d6a327..53425d18b6 100644
+index c874c3e..9820d19 100644
 --- a/src/google/protobuf/compiler/csharp/BUILD.bazel
 +++ b/src/google/protobuf/compiler/csharp/BUILD.bazel
-@@ -20,6 +20,18 @@ cc_library(
+@@ -31,6 +31,18 @@ cc_library(
      ],
  )
  
@@ -175,10 +177,10 @@ index 6bb9d6a327..53425d18b6 100644
      name = "csharp",
      srcs = [
 diff --git a/src/google/protobuf/compiler/java/BUILD.bazel b/src/google/protobuf/compiler/java/BUILD.bazel
-index b3c738e2af..2419b40309 100644
+index cf3bd38..e1a7a90 100644
 --- a/src/google/protobuf/compiler/java/BUILD.bazel
 +++ b/src/google/protobuf/compiler/java/BUILD.bazel
-@@ -33,6 +33,18 @@ cc_library(
+@@ -44,6 +44,18 @@ cc_library(
      ],
  )
  
@@ -198,12 +200,12 @@ index b3c738e2af..2419b40309 100644
      name = "context",
      hdrs = [
 diff --git a/src/google/protobuf/compiler/kotlin/BUILD.bazel b/src/google/protobuf/compiler/kotlin/BUILD.bazel
-index c824f3c22a..5a1e1b7270 100644
+index e1e2006..58f6a02 100644
 --- a/src/google/protobuf/compiler/kotlin/BUILD.bazel
 +++ b/src/google/protobuf/compiler/kotlin/BUILD.bazel
-@@ -1,6 +1,18 @@
- load("@rules_cc//cc:cc_library.bzl", "cc_library")
- load("//build_defs:cpp_opts.bzl", "COPTS")
+@@ -12,6 +12,18 @@ cc_binary(
+     ],
+ )
  
 +cc_library(
 +    name = "generator_headers",
@@ -221,10 +223,10 @@ index c824f3c22a..5a1e1b7270 100644
      name = "kotlin",
      srcs = ["generator.cc"],
 diff --git a/src/google/protobuf/compiler/objectivec/BUILD.bazel b/src/google/protobuf/compiler/objectivec/BUILD.bazel
-index 732d461a8d..4945c0255c 100644
+index 76ddfcc..5209327 100644
 --- a/src/google/protobuf/compiler/objectivec/BUILD.bazel
 +++ b/src/google/protobuf/compiler/objectivec/BUILD.bazel
-@@ -17,6 +17,18 @@ cc_library(
+@@ -28,6 +28,18 @@ cc_library(
      ],
  )
  
@@ -244,12 +246,12 @@ index 732d461a8d..4945c0255c 100644
      name = "names_internal",
      srcs = [
 diff --git a/src/google/protobuf/compiler/python/BUILD.bazel b/src/google/protobuf/compiler/python/BUILD.bazel
-index ec6e73121c..6a8de76d7a 100644
+index d10f4e3..6138a90 100644
 --- a/src/google/protobuf/compiler/python/BUILD.bazel
 +++ b/src/google/protobuf/compiler/python/BUILD.bazel
-@@ -6,6 +6,26 @@ load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
- load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
- load("//build_defs:cpp_opts.bzl", "COPTS")
+@@ -43,6 +43,26 @@ cc_library(
+     ],
+ )
  
 +cc_library(
 +    name = "generator_headers",
@@ -275,12 +277,12 @@ index ec6e73121c..6a8de76d7a 100644
      name = "python",
      srcs = [
 diff --git a/src/google/protobuf/compiler/ruby/BUILD.bazel b/src/google/protobuf/compiler/ruby/BUILD.bazel
-index eff47f0fee..27b4fb844b 100644
+index 072b603..fd7c8d7 100644
 --- a/src/google/protobuf/compiler/ruby/BUILD.bazel
 +++ b/src/google/protobuf/compiler/ruby/BUILD.bazel
-@@ -6,6 +6,18 @@ load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
- load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
- load("//build_defs:cpp_opts.bzl", "COPTS")
+@@ -16,6 +16,18 @@ cc_binary(
+     ],
+ )
  
 +cc_library(
 +    name = "generator_headers",
